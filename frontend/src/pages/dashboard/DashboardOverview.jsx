@@ -22,8 +22,8 @@ function DashboardOverview() {
 
   return (
     <div className="overview-container">
-      <h2>Dashboard Overview</h2>
-      <p>Welcome back <strong>{loggedInUser.username}</strong>! Select an option above or view your recent activity here.</p>
+      <h2 className="dashboard-heading-text">Dashboard Overview</h2>
+      <p>Welcome back <strong>{loggedInUser.username}</strong>! Select an option or view your recent activity here.</p>
      <div className="analytic-card-container">
 
          <div className="analytic-card card-1">
@@ -34,6 +34,7 @@ function DashboardOverview() {
          <div className="analytic-card card-2">
            <p className="analytic-text"><SafetyCheckOutlinedIcon className="analytic-icon" />Remaining Budget</p>
            <p className="analytic-value">$50000</p>
+           <p className="top-cat-spend-text">Percentage Used: <span className="top-cat-spend">65%</span></p>
          </div>
          
           <div className="analytic-card card-4">

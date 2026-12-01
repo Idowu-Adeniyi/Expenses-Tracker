@@ -12,7 +12,7 @@ import ManageHistoryOutlinedIcon from '@mui/icons-material/ManageHistoryOutlined
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 function DashboardLayout({ notification, contextData }) {
-
+ 
   useEffect(() => {
   const savedToken = localStorage.getItem("authToken");
   const savedUser = localStorage.getItem("currentUser");
@@ -41,7 +41,6 @@ function DashboardLayout({ notification, contextData }) {
       localStorage.removeItem("currentUser");
       contextData.setAllExpense([]);
       navigate("/",{ replace: true });
-      console.log("clicked logout")
     }
 
   return (
@@ -63,7 +62,7 @@ function DashboardLayout({ notification, contextData }) {
             <div className="budget-meter">
               <span className="budget-text">Remaining Budget: </span>
               <progress value={65} max={100} className="budget-progress"> 
-              </progress> 65%
+              </progress> {65}%
             </div>
           </div>
           <NavLink to="/dashboard/create-expense" onClick={handleNewExpenseClick} className="new-expense-btn">

@@ -17,9 +17,6 @@ function ExpenseTable({ expenses = [], title = "All Expenses", showActions = tru
       const cleanDate = fetchedExpense.date ? fetchedExpense.date.split("T")[0] : null;
       fetchedExpense.date = cleanDate ? new Date(`${cleanDate}T00:00:00`) : new Date();
 
-      // const fetchedExpense = response.data;
-      // fetchedExpense.date = fetchedExpense.date ? new Date(fetchedExpense.date) : new Date();
-
       setInputData(fetchedExpense);
       navigate("/dashboard/create-expense");
     } catch (error) {
@@ -29,14 +26,14 @@ function ExpenseTable({ expenses = [], title = "All Expenses", showActions = tru
   }
 
   return (
-    <>
-      <h2>{title}</h2>
+    <div className="expense-table-container">
+      <h2 className="all-expense-title">{title}</h2>
       <div className="table-head">
         <p>Date</p>
         <p>Description</p>
         <p>Amount</p>
         <p>Category</p>
-        {showActions && <p>Actions</p>}
+        {showActions && <p>Action</p>}
       </div>
        {expenses.length === 0 && <p className="no-expense">
         No Recent Expenses Recorded Yet!
@@ -66,7 +63,7 @@ function ExpenseTable({ expenses = [], title = "All Expenses", showActions = tru
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
