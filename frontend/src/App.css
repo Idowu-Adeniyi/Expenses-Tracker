@@ -1125,8 +1125,9 @@ p.analytic-value{
     display:flex;
     align-items:center;
     justify-content:center;
-    gap:2px;
+    gap:6px;
     text-align:center;
+    width:100%;
 }
 
 .budget-summary-heading{
