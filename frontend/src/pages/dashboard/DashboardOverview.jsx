@@ -43,16 +43,19 @@ function DashboardOverview() {
            <p className="top-cat-spend-text">{topSpending.topCategory}: <span className="top-cat-spend">{formatCurrency(topSpending.highestAmount)}</span></p>
          </div>
          <div className="analytic-card card-3">
-           <p className="analytic-text"><TrendingUpOutlinedIcon className="analytic-icon" />Spending Summary</p>
+             <p className="analytic-text"><TrendingUpOutlinedIcon className="analytic-icon" />Spending Summary</p>
+           <div className="analytic-text-container">
            <p className="top-cat-spend-text">Today: <span className="top-cat-spend">{formatCurrency(summary.todayTotal)}</span></p>
            <p className="top-cat-spend-text">This Week: <span className="top-cat-spend">{formatCurrency(summary.weekTotal)}</span></p>
            <p className="top-cat-spend-text">This Month: <span className="top-cat-spend">{formatCurrency(summary.monthTotal)}</span></p>
+           </div>
          </div>
      </div>
      <div className="recent-expenses-section list-items">
         <ExpenseTable 
-          expenses={allExpense.slice(0, 5)} 
-          title="Recent Expenses" 
+          expenses={allExpense.slice(0, 4)} 
+          title="Recent Expenses"
+          titleText = "" 
           showActions={false} 
         />
       </div>

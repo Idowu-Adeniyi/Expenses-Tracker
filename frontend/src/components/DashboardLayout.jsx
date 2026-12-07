@@ -47,7 +47,6 @@ function DashboardLayout({ notification, contextData }) {
     <div className="app-wrapper">
       <Header onLogout={handleLogout}/>
       <section className="dashboard-top-panel">
-          {/* <h3>Spending Overview</h3> */}
     
         {/* Right or Bottom: Your Navigation Links */}
         <nav className="action-links">
@@ -81,8 +80,8 @@ function DashboardLayout({ notification, contextData }) {
                 <NavLink to="/dashboard/profile"               className="nav-icon" title="Profile">
                   <ManageAccountsOutlinedIcon className="icon"/> Profile
                 </NavLink>
-                <NavLink to="/dashboard/payment" className="nav-icon" title="Payment">
-                  <AddCardOutlinedIcon className="icon"/> Payment
+                <NavLink to="/dashboard/billing" className="nav-icon" title="Payment">
+                  <AddCardOutlinedIcon className="icon"/> Billing
                 </NavLink>
                 
                 <div className="aside-footer">

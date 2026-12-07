@@ -49,7 +49,7 @@ function Login(){
             
             //Redirect user to dashboard
             setTimeout(()=>{
-                navigate("/dashboard");
+                navigate("/dashboard", {replace: true});
             },1000)
 
         }catch(error){

@@ -5,6 +5,11 @@ import './App.css';
 import DashboardLayout from "./components/DashboardLayout";
 import DashboardOverview from "./pages/dashboard/DashboardOverview"; // Your default route overview
 import CreateExpense from "./pages/dashboard/CreateExpense";
+import Budget from "./pages/dashboard/Budget";
+import Profile from "./pages/dashboard/Profile";
+import Billing from "./pages/dashboard/Billing";
+import Settings from "./pages/dashboard/Settings";
+import Help from "./pages/dashboard/Help";
 import AllExpenses from "./pages/dashboard/AllExpenses";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -119,7 +124,6 @@ function App() {
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
 
-        {/* 2. Wrap your Dashboard routes inside ProtectedRoute */}
         <Route element={<ProtectedRoute />}>
           <Route 
             path="/dashboard" 
@@ -129,6 +133,11 @@ function App() {
             <Route index element={<DashboardOverview />} />
             
             {/* Form Routing endpoints: /dashboard/create-expense */}
+            <Route path="budget" element={<Budget />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="billing" element={<Billing />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="help" element={<Help />} />
             <Route path="all-expenses" element={<AllExpenses />} />
             <Route path="create-expense" element={<CreateExpense />} />
           </Route>
