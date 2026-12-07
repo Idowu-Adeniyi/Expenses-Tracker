@@ -931,6 +931,7 @@ span.budget-text{
     margin:0px;
     color:rgb(136, 200, 136);
     font-size:14px;
+    font-variant-numeric: tabular-nums;
 }
 
 .analytic-text-container{
@@ -1132,6 +1133,8 @@ p.analytic-value{
 
 .budget-summary-heading{
     font-weight:bold;
+    color:#111827;
+    font-variant-numeric: tabular-nums;
 }
   
 .budget-heading{
@@ -1170,4 +1173,9 @@ p.analytic-value{
   outline: none;
   border: 2px solid rgb(12, 81, 12); /* Your brand green when typing */
   box-shadow: 0 0 0 3px rgba(12, 81, 12, 0.1); /* Soft green glow */
+}
+
+.budget-summary-details p{
+    font-size: 14px;
+    color: #6b7280;
 }
