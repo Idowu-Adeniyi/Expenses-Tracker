@@ -31,6 +31,8 @@ pool.query("SELECT NOW()", (err, res) => {
   }
 });
 
+
+//Test route
 app.get("/", (req, res) => {
   res.send("Hello World");
 });
@@ -57,7 +59,7 @@ app.post("/api/register", async (req, res) => {
 
     return res.status(201).json({
       message: "User registered successfully",
-      user: safeUser // Automatically contains only id and username!
+      user: safeUser // Automatically contains only id and username
     });
 
   }catch(error){
@@ -79,7 +81,7 @@ app.post("/api/login", async (req, res) =>{
   }
   // Check if user fields are empty 
   if(username.trim()==="" || password.trim()===""){
-    return res.status(400).json({message: "Fields cannot be empty!"})
+    return res.status(400).json({message: "Fields cannot be empty!"});
   }
   try{
     const result = await pool.query("SELECT * FROM users WHERE username = $1",[username]);
@@ -148,7 +150,7 @@ app.post("/api/expenses", async (req, res) => {
   }
 });
 
-// READ ALL POSTS
+// READ ALL POSTS FROM USER
 app.get("/api/expenses/user/:userId", async (req, res) => {
   try {
     const {userId} = req.params;
@@ -223,6 +225,32 @@ app.put("/api/expenses/:id", async (req, res) => {
     res.status(500).json({ message: "Server Error" });
   }
 });
+
+
+// UPDATE A BUDGET
+app.patch("/api/users/:userId/budget", async (req, res) => {
+  const {userId} = req.params;
+  const {monthlyBudget} = req.body;
+
+  if(isNaN(userId)){
+   return res.status(400).json({message: "Invalid ID format, must be a number"})  
+  }
+
+  try{
+    const result = await pool.query("UPDATE users SET monthly_budget = $1 WHERE id = $2 RETURNING monthly_budget", [monthlyBudget, userId]);
+
+    // Check if budget does not exist
+    if (result.rows.length === 0){
+      return res.status(404).json({message: "No user found!"})
+    }
+    // Success if found
+    res.status(200).json(result.rows[0]);
+
+  }catch(error){
+    console.error(error.message);
+    res.status(500).json({message: "Server Error"});
+  }
+})
 
 // DELETE EXPENSE
 app.delete("/api/expenses/:id", async (req, res) => {

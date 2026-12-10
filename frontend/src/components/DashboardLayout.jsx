@@ -61,7 +61,7 @@ function DashboardLayout({ notification, contextData }) {
             <div className="budget-meter">
               <span className="budget-text">Remaining Budget: </span>
               <progress value={65} max={100} className="budget-progress"> 
-              </progress> {65}%
+              </progress> <span className="budget-percent">{65}%</span>
             </div>
           </div>
           <NavLink to="/dashboard/create-expense" onClick={handleNewExpenseClick} className="new-expense-btn">
