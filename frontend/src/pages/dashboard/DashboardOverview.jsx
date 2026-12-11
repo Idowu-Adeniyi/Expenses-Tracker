@@ -10,7 +10,7 @@ import StarRateOutlinedIcon from '@mui/icons-material/StarRateOutlined';
 
 
 function DashboardOverview() {
-  const { allExpense } = useOutletContext();
+  const { allExpense, savedBudget } = useOutletContext();
   const totalExpenses = getTotalExpenses(allExpense);
   
   const topSpending = getTopSpendingCategory(allExpense);

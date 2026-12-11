@@ -27,6 +27,7 @@ function ProtectedRoute() {
  }
 
 function App() {
+  const [savedBudget , setSavedBudget] = useState(0);
   const [allExpense, setAllExpense] = useState([]);
   const [notification, setNotification] = useState("");
   const [inputData, setInputData] = useState({
@@ -113,7 +114,9 @@ function App() {
     showToast,
     deleteExpense,
     getAllExpenses,
-    setAllExpense
+    setAllExpense,
+    savedBudget,
+    setSavedBudget
   };
 
   return (

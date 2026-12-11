@@ -1,5 +1,7 @@
 import React from "react";
-import {useState} from "react";
+import {useState, useEffect} from "react";
+import {formatCurrency} from "/src/utils/formatCurrency.js";
+import {getMonthlySpentSoFar,getSafeDailySpend,getTopCategoryImpact} from "/src/utils/calculateStats.js";
 //import axios from 'axios';
 import { useOutletContext } from "react-router-dom";
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
@@ -9,9 +11,26 @@ const user = localStorage.getItem("currentUser");
 const loggedInUser = JSON.parse(user)
 const userId = loggedInUser?.id;
 
+const {allExpense, savedBudget, setSavedBudget} = useOutletContext();
 const [budget, setBudget] = useState("");
 const [errorMessage, setErrorMessage] = useState("");
 const [successMessage, setSuccessMessage] = useState("");
+
+const spentSoFar = getMonthlySpentSoFar(allExpense);
+const safeDailySpend = getSafeDailySpend(allExpense, savedBudget);
+const topImpact = getTopCategoryImpact(allExpense, savedBudget);
+const currentMonthName = new Date().toLocaleString("default", { month: "short"})
+const isOverBudget = savedBudget > 0 && spentSoFar > savedBudget;
+const overBudgetAmount = spentSoFar - savedBudget;
+
+
+// Prefill Budget form
+ useEffect(() => {
+    if (savedBudget > 0) {
+      setBudget(savedBudget);
+    }
+  }, [savedBudget]);
+
 async function handleSubmit(e){
     e.preventDefault();
     setErrorMessage("");
@@ -33,13 +52,18 @@ async function handleSubmit(e){
         const updatedUser = {...loggedInUser, monthly_budget: data.monthly_budget};
         //2. Save that updated object back into localStorage under "currentUser"
         localStorage.setItem("currentUser", JSON.stringify(updatedUser));
-
-        setBudget("");
-        setSuccessMessage("Monthly budget saved successfully!") ;
-        // setBudget(Number(data.monthly_budget));
+        //update budget instanlty onSubmit
+        setSavedBudget(Number(data.monthly_budget));
+        // setBudget("");
+       
+        setSuccessMessage("Monthly budget saved successfully!");
+        setTimeout(()=>{
+            setSuccessMessage("");
+        },3000)
+        
         console.log(data);
     }catch(error){
-        setErrorMessage(error.message || "Failed to save budget to database");
+        setErrorMessage("Something went wrong while saving your budget, Please try again.");
         console.error(error.message);
     }
 }
@@ -70,7 +94,7 @@ async function handleSubmit(e){
                             type="number" 
                             id="monthlyBudget" 
                             name="budget"
-                            placeholder="e.g, 1000"
+                            placeholder= "e.g, 1000"
                             value={budget}
                             onChange={(e) => setBudget(e.target.value)}
                             required
@@ -83,10 +107,16 @@ async function handleSubmit(e){
                 </div>
                 <div className="budget-summary-details">
                     <h3 className="budget-heading">Budget Summary</h3>
-                    <p>Total Budget Limit:<span className="budget-summary-heading"> $2,500.00</span></p>
-                    <p>Spent So Far (Nov):<span className="budget-summary-heading"> $1,935.00</span></p>
-                    <p>Safe Daily Spend (Rest of Month):<span className="budget-summary-heading">$141.25 / day</span></p>
-                    <p>Top Category Impact:<span className="budget-summary-heading">  Entertainment ($170.00)</span></p>
+                    <p>Total Budget Limit:<span className="budget-summary-heading"> {formatCurrency(savedBudget)}</span></p>
+                    <p>Spent So Far ({currentMonthName}):<span className="budget-summary-heading"> {formatCurrency(spentSoFar)}</span></p>
+
+                    {isOverBudget && (
+                        <p style={{ color: "red", fontWeight: "bold" }}>
+                        ⚠️ Over budget by {formatCurrency(overBudgetAmount)}
+                        </p>
+                    )}
+                    <p>Safe Daily Spend (Rest of Month):<span className="budget-summary-heading"> {formatCurrency(safeDailySpend)} / day</span></p>
+                    <p>Top Category Impact:<span className="budget-summary-heading">  {" "}{topImpact.topCategory} ({formatCurrency(topImpact.highestAmount)} - {topImpact.budgetImpactPercent}% of your budget)</span></p>
                 </div>
             </div>
         </>

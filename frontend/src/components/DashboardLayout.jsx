@@ -1,5 +1,5 @@
 import React from "react";
-import {useEffect} from "react";
+import {useEffect, useState} from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
 import Header from "./Header";
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
@@ -12,7 +12,8 @@ import ManageHistoryOutlinedIcon from '@mui/icons-material/ManageHistoryOutlined
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 function DashboardLayout({ notification, contextData }) {
- 
+  const [errorMessage, setErrorMessage] = useState("")
+
   useEffect(() => {
   const savedToken = localStorage.getItem("authToken");
   const savedUser = localStorage.getItem("currentUser");
@@ -23,6 +24,30 @@ function DashboardLayout({ notification, contextData }) {
     console.log("User object:", userObject, "Extracted ID:", id); 
     contextData.getAllExpenses(id); 
   }
+
+  //GET Saved Budget from the database on pageLoad
+  async function fetchBudget(){
+    const userObject = JSON.parse(savedUser);
+    const userId = userObject.id;
+    try {
+      const response = await fetch(`http://localhost:3000/api/users/${userId}/budget`);
+
+      const data = await response.json();
+
+      if(!response.ok){
+        throw new Error(data.message || "Failed to get budget");
+      }
+     
+      contextData.setSavedBudget(Number(data.monthly_budget));
+      console.log(data.monthly_budget)
+
+    }catch(error){
+      console.error(error.message);
+    }
+  }
+
+fetchBudget()
+
 }, []);
 
 
@@ -40,6 +65,7 @@ function DashboardLayout({ notification, contextData }) {
       localStorage.removeItem("authToken");
       localStorage.removeItem("currentUser");
       contextData.setAllExpense([]);
+      contextData.setSavedBudget(0);
       navigate("/",{ replace: true });
     }
 

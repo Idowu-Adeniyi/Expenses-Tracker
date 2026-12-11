@@ -142,7 +142,7 @@ app.post("/api/expenses", async (req, res) => {
       "INSERT INTO expenses (description, amount, date, category, user_id) VALUES ($1, $2, $3, $4, $5) RETURNING *", 
       [description, amount, date, category, user_id]
     );
-    res.status(201).json(newExpense.rows[0]);
+    return res.status(201).json(newExpense.rows[0]);
 
   } catch(error) {
     console.error(error.message);
@@ -156,7 +156,7 @@ app.get("/api/expenses/user/:userId", async (req, res) => {
     const {userId} = req.params;
 
     const allExpenses = await pool.query("SELECT * FROM expenses WHERE user_id = $1 ORDER BY date DESC, id DESC", [userId]);
-    res.status(200).json(allExpenses.rows);
+    return res.status(200).json(allExpenses.rows);
 
   } catch(error) {
     console.error(error.message);
@@ -183,13 +183,14 @@ app.get("/api/expenses/:id", async (req, res) => {
     }
     
     // Success if all validations pass
-    res.status(200).json(expense.rows[0]);
+    return res.status(200).json(expense.rows[0]);
         
   } catch(error) {
     console.error(error.message);
     res.status(500).json({ message: "Server Error" });
   }
 });
+
 
 // UPDATE EXPENSE
 app.put("/api/expenses/:id", async (req, res) => {
@@ -218,7 +219,7 @@ app.put("/api/expenses/:id", async (req, res) => {
     }
     
     // Success if found
-    res.status(200).json(updateExpense.rows[0]);
+    return res.status(200).json(updateExpense.rows[0]);
 
   } catch(error) {
     console.error(error.message);
@@ -227,11 +228,36 @@ app.put("/api/expenses/:id", async (req, res) => {
 });
 
 
+// GET BUDGET
+app.get("/api/users/:userId/budget", async (req, res) => {
+  const {userId} = req.params;
+ 
+// Check if ID is not a number
+  if(isNaN(userId)){
+   return res.status(400).json({message: "Invalid ID format, must be a number"})  
+  }
+
+  try{
+    const budgetResult = await pool.query("SELECT monthly_budget FROM users WHERE id = $1", [userId]);
+     // Check if user does not exist
+    if(budgetResult.rows.length === 0){
+      return res.status(404).json({message: "No user found!"})
+    }
+    // If succeeds
+    return res.status(200).json(budgetResult.rows[0]);
+
+  }catch(error){
+    console.error(error.message);
+    res.status(500).json({message: "Server Error"});
+  }
+})
+
 // UPDATE A BUDGET
 app.patch("/api/users/:userId/budget", async (req, res) => {
   const {userId} = req.params;
   const {monthlyBudget} = req.body;
 
+  // Check if its not a number
   if(isNaN(userId)){
    return res.status(400).json({message: "Invalid ID format, must be a number"})  
   }
@@ -239,7 +265,7 @@ app.patch("/api/users/:userId/budget", async (req, res) => {
   try{
     const result = await pool.query("UPDATE users SET monthly_budget = $1 WHERE id = $2 RETURNING monthly_budget", [monthlyBudget, userId]);
 
-    // Check if budget does not exist
+    // Check if user does not exist
     if (result.rows.length === 0){
       return res.status(404).json({message: "No user found!"})
     }
