@@ -8,6 +8,8 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 function Header({ onLogout }) {
   const [showMenu, setShowMenu] = useState(false);
+  const [notification, setNotification] = useState("⚠️ Over budget by $2,200.00")
+  const [showNotificationMssg, setShowNotificationMssg] = useState(false);
   const user = localStorage.getItem("currentUser");
   const loggedInUser = JSON.parse(user);
 
@@ -16,6 +18,17 @@ function Header({ onLogout }) {
   function handleProfileMenu() {
     setShowMenu(!showMenu);
   }
+
+  const budgetLimit = 500;
+  const spentSoFar = 646;
+  const isOverBudget = budgetLimit > 0 && spentSoFar > budgetLimit;
+
+ function handleNotificationMssg(){
+     setShowNotificationMssg(!showNotificationMssg);
+   
+     console.log("Heello")
+  }
+ 
 
   return (
     <div className="header-container">
@@ -32,8 +45,14 @@ function Header({ onLogout }) {
         <input placeholder="Search..." className="search" />
       </div>
 
+      {showNotificationMssg && ( 
+          <p className="notification-wrapper">{notification}</p>
+        )}
       <div className="header-btn">
-        <NotificationsOutlinedIcon className="header-icon" />
+        <NotificationsOutlinedIcon className="header-icon bell-icon" onClick={handleNotificationMssg}/>
+    
+        {isOverBudget &&  <span className="notification-alert"></span> }
+
         <AssistantOutlinedIcon className="header-icon"/>
         <div className="avatar-container">
           <button type="button" className="avatar-profile" onClick={handleProfileMenu}>

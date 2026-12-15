@@ -861,16 +861,61 @@ color:rgb(12, 81, 12);
 .header-btn {
   display: flex;
   align-items: center; 
-  gap: 16px;
+  gap: 22px;
   color:#4B5563;
 }
 
+.header-notification-icons{
+    display:flex;
+    flex-direction:row;
+    gap:8px;
+}
 
 .header-btn .header-icon:hover {
    color:rgb(12, 81, 12);
    cursor:pointer;
 }
 
+
+.header-icon{
+    position:relative;
+}
+
+.notification-alert{
+    position: absolute;
+    border-radius: 50%;
+    background-color:red;
+    width: 8px;
+    height: 8px; 
+    bottom:2rem; 
+}
+
+.bell-icon{
+    position: relative;
+    top:100%;
+}
+
+.notification-wrapper{
+    position: absolute;
+    top:45%;
+    display: inline-flex;
+    align-items: center;
+    right: 16rem;
+    height:auto;
+    width:auto;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 12px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000; 
+}
+
+@media(max-width: 768px){
+    .notification-wrapper{
+        right:8rem;
+    }
+}
 
 
 .analytic-card-container{
@@ -1284,3 +1329,5 @@ p.analytic-value{
     font-size: 14px;
     color: #6b7280;
 }
+
+
