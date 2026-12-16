@@ -71,7 +71,7 @@ fetchBudget()
 
   return (
     <div className="app-wrapper">
-      <Header onLogout={handleLogout}/>
+      <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget}/>
       <section className="dashboard-top-panel">
     
         {/* Right or Bottom: Your Navigation Links */}

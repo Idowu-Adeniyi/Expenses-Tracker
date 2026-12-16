@@ -1,34 +1,41 @@
 import React, { useState } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
+import { formatCurrency } from "/src/utils/formatCurrency.js";
+import { getMonthlySpentSoFar } from "/src/utils/calculateStats.js";
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
 import AssistantOutlinedIcon from '@mui/icons-material/AssistantOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
-function Header({ onLogout }) {
+function Header({ onLogout, allExpense = [], savedBudget = 0 }) {
   const [showMenu, setShowMenu] = useState(false);
-  const [notification, setNotification] = useState("⚠️ Over budget by $2,200.00")
   const [showNotificationMssg, setShowNotificationMssg] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
   const user = localStorage.getItem("currentUser");
   const loggedInUser = JSON.parse(user);
+
+  const spentSoFar = getMonthlySpentSoFar(allExpense);
+  const percentageUsed = savedBudget > 0 ? Math.round((spentSoFar / savedBudget) * 100) : 0;
+
+  const isOverBudget = savedBudget > 0 && spentSoFar > savedBudget;
+  const isNearBudget = savedBudget > 0 && !isOverBudget && percentageUsed >= 90;
+  const overBudgetAmount = spentSoFar - savedBudget;
+  const hasAlert = isOverBudget || isNearBudget;
 
   const navigate = useNavigate();
 
   function handleProfileMenu() {
+    setErrorMessage("");
+    setShowNotificationMssg(false);
     setShowMenu(!showMenu);
   }
 
-  const budgetLimit = 500;
-  const spentSoFar = 646;
-  const isOverBudget = budgetLimit > 0 && spentSoFar > budgetLimit;
-
- function handleNotificationMssg(){
-     setShowNotificationMssg(!showNotificationMssg);
-   
-     console.log("Heello")
+  function handleNotificationMssg() {
+    setShowMenu(false);
+    setShowNotificationMssg(!showNotificationMssg);
   }
- 
 
   return (
     <div className="header-container">
@@ -45,15 +52,36 @@ function Header({ onLogout }) {
         <input placeholder="Search..." className="search" />
       </div>
 
-      {showNotificationMssg && ( 
-          <p className="notification-wrapper">{notification}</p>
-        )}
-      <div className="header-btn">
-        <NotificationsOutlinedIcon className="header-icon bell-icon" onClick={handleNotificationMssg}/>
-    
-        {isOverBudget &&  <span className="notification-alert"></span> }
+      {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
 
-        <AssistantOutlinedIcon className="header-icon"/>
+      {showNotificationMssg && (
+        <div className="notification-wrapper">
+          {isOverBudget ? (
+            <p style={{ color: "red", fontWeight: "bold", margin: 0 }}>
+              ⚠️ You are over budget by {formatCurrency(overBudgetAmount)}
+            </p>
+          ) : isNearBudget ? (
+            <p style={{ color: "#e65100", fontWeight: "bold", margin: 0 }}>
+               You are getting close to your budget ({percentageUsed}% used).
+            </p>
+          ) : (
+            <p style={{ color: "#333", margin: 0 }}>
+              You're on track! No budget alerts.
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="header-btn">
+        <NotificationsOutlinedIcon
+          className="header-icon bell-icon"
+          onClick={handleNotificationMssg}
+        />
+
+        {hasAlert && <span className="notification-alert"></span>}
+
+        <AssistantOutlinedIcon className="header-icon" />
+
         <div className="avatar-container">
           <button type="button" className="avatar-profile" onClick={handleProfileMenu}>
             <img src="/src/assets/my-photo.jpg" alt="Profile" />
@@ -88,3 +116,4 @@ function Header({ onLogout }) {
 }
 
 export default Header;
+

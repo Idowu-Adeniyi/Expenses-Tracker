@@ -22,6 +22,8 @@ const topImpact = getTopCategoryImpact(allExpense, savedBudget);
 const currentMonthName = new Date().toLocaleString("default", { month: "short"})
 const isOverBudget = savedBudget > 0 && spentSoFar > savedBudget;
 const overBudgetAmount = spentSoFar - savedBudget;
+const percentageUsed = savedBudget > 0 ? Math.round((spentSoFar / savedBudget) * 100) : 0;
+const isNearBudget = savedBudget > 0 && !isOverBudget && percentageUsed >= 80
 
 
 // Prefill Budget form
@@ -115,6 +117,13 @@ async function handleSubmit(e){
                         ⚠️ Over budget by {formatCurrency(overBudgetAmount)}
                         </p>
                     )}
+
+                    {isNearBudget && ( 
+                        <p style={{ color: "#e65100", fontWeight: "bold" }}> 
+                            You've used {percentageUsed}% of your budget.       
+                        </p> 
+                    )}
+
                     <p>Safe Daily Spend (Rest of Month):<span className="budget-summary-heading"> {formatCurrency(safeDailySpend)} / day</span></p>
                     <p>Top Category Impact:<span className="budget-summary-heading">  {" "}{topImpact.topCategory} ({formatCurrency(topImpact.highestAmount)} - {topImpact.budgetImpactPercent}% of your budget)</span></p>
                 </div>
