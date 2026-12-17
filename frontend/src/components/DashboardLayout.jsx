@@ -12,7 +12,7 @@ import ManageHistoryOutlinedIcon from '@mui/icons-material/ManageHistoryOutlined
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 function DashboardLayout({ notification, contextData }) {
-  const [errorMessage, setErrorMessage] = useState("")
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
   const savedToken = localStorage.getItem("authToken");

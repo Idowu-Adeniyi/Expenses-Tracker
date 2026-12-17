@@ -90,7 +90,7 @@ async function handleSubmit(e){
             <p>Set your monthly spending limit and track your remaining balance.</p>
             <div className="budget-container">
                 <div className="budget-form">
-                 <form onSubmit={handleSubmit} className="budget-form">
+                 <form onSubmit={handleSubmit}>
                         <label htmlFor="monthlyBudget">Set Monthly Budget:</label>
                         <input 
                             type="number" 
