@@ -1467,14 +1467,14 @@ p.analytic-value{
   cursor: pointer;
   margin-top:-3.5rem;
   margin-left:12rem;
-  border: solid 3px green;
+  border: solid 3px rgb(12, 81, 12);
   border-radius:8px;
   height:35px;
   width:35px;
   display:inline-flex;
   justify-content:center;
   align-items:center;
-  color: green;
+  color: rgb(12, 81, 12);
   /* box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); */
   
 }
@@ -1499,10 +1499,11 @@ p.analytic-value{
 .profile-cancel-btn{
     float: right;
     color:red;
-    /* background-color:#d1d5db; */
+    background-color:white;
     border:solid 2px red;
     border-radius:4px;
     padding:3px;
+    cursor:pointer;
 }
 
 

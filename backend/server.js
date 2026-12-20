@@ -278,6 +278,32 @@ app.patch("/api/users/:userId/budget", async (req, res) => {
   }
 })
 
+
+// GET PROFILE
+app.get("/api/users/:userId/profile",async(req, res) => {
+  const {userId} = req.params;
+
+  if(isNaN(userId)){
+    return res.status(400).json({message: "Invalid ID format must be a number"});
+  }
+
+  try{
+    const profileResult = await pool.query("SELECT first_name, last_name, username, email, phone, avatar_url, created_at, account_status FROM users WHERE id = $1",[userId]);
+
+     // Check if user does not exist
+    if(profileResult.rows.length === 0){
+      return res.status(404).json({message: "User not found"});
+    }
+    // If succeeds
+    return res.status(200).json(profileResult.rows[0]);
+
+  }catch(error){
+    console.error(error.message);
+    return res.status(500).json({message:"Server Error"});
+  }
+})
+
+
 // DELETE EXPENSE
 app.delete("/api/expenses/:id", async (req, res) => {
   try {
