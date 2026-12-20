@@ -304,6 +304,42 @@ app.get("/api/users/:userId/profile",async(req, res) => {
 })
 
 
+// UPDATE PROFILE
+app.patch("/api/users/:userId/profile", async (req, res) => {
+  const {userId} = req.params;
+  const {firstName, lastName, email, phone, avatarUrl} = req.body;
+
+  if(isNaN(userId)){
+    return res.status(400).json({message: "Invalid ID format must be a number"})
+  }
+  // Validiate Input fields
+  if(!firstName?.trim() || !lastName?.trim() || !email?.trim() ){
+    return res.status(400).json({message: "Invalid input fields. All fields are required."})
+  }
+  // Convert blank phone to null for multiple users without a phone
+  const cleanPhone = phone?.trim() ? phone.trim() : null;
+
+  // Query the database 
+  try{
+    const updateProfileResult = await pool.query("UPDATE users SET first_name = $1, last_name = $2, email = $3, phone = $4, avatar_url = $5 WHERE id = $6 RETURNING id, username, first_name, last_name, email, phone, avatar_url, created_at, account_status", [firstName,lastName, email, cleanPhone, avatarUrl, userId])
+
+    // Check if row is empty
+    if(updateProfileResult.rows.length === 0) {
+      return res.status(404).json({message: "User not found!"})
+    }
+    // If succeeds
+    return res.status(200).json(updateProfileResult.rows[0]);
+
+  }catch(error){
+    if(error.code === "23505"){
+      return res.status(409).json({message: "Email or phone number is already in use."})
+    }
+    console.error(error.message)
+    return res.status(500).json({message: "Server Error"});
+  }
+})
+
+
 // DELETE EXPENSE
 app.delete("/api/expenses/:id", async (req, res) => {
   try {
