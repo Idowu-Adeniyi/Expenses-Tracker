@@ -66,12 +66,13 @@ fetchBudget()
       localStorage.removeItem("currentUser");
       contextData.setAllExpense([]);
       contextData.setSavedBudget(0);
+      contextData.setCurrentUser(null);
       navigate("/",{ replace: true });
     }
 
   return (
     <div className="app-wrapper">
-      <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget}/>
+      <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget} currentUser={contextData.currentUser}/>
       <section className="dashboard-top-panel">
     
         {/* Right or Bottom: Your Navigation Links */}

@@ -36,6 +36,9 @@ function App() {
     category: "",
     date: new Date()
   });
+  const [currentUser, setCurrentUser] = useState(()=>{
+    return JSON.parse(localStorage.getItem("currentUser"));
+  })
 
 
   function handleChange(e) {
@@ -116,7 +119,9 @@ function App() {
     getAllExpenses,
     setAllExpense,
     savedBudget,
-    setSavedBudget
+    setSavedBudget,
+    currentUser,
+    setCurrentUser
   };
 
   return (
@@ -124,7 +129,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         {/* Public Auth Pages */}
-        <Route path="/" element={<Login />} />
+        <Route path="/" element={<Login setCurrentUser={setCurrentUser} />} />
         <Route path="/register" element={<Register />} />
 
         <Route element={<ProtectedRoute />}>

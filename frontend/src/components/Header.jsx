@@ -7,8 +7,10 @@ import AssistantOutlinedIcon from '@mui/icons-material/AssistantOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import ManageAccountsOutlinedIcon from '@mui/icons-material/ManageAccountsOutlined';
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 
-function Header({ onLogout, allExpense = [], savedBudget = 0 }) {
+
+function Header({currentUser, onLogout, allExpense = [], savedBudget = 0 }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showNotificationMssg, setShowNotificationMssg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -83,9 +85,15 @@ function Header({ onLogout, allExpense = [], savedBudget = 0 }) {
         <AssistantOutlinedIcon className="header-icon" />
 
         <div className="avatar-container">
-          <button type="button" className="avatar-profile" onClick={handleProfileMenu}>
-            <img src="/src/assets/my-photo.jpg" alt="Profile" />
-          </button>
+          <button type="button" className="avatar-profile" onClick={handleProfileMenu}> 
+            {currentUser?.avatar_url ? ( 
+              <img src={currentUser.avatar_url} alt="Profile" />
+               ) : currentUser?.first_name ? ( 
+            <span>{currentUser?.first_name?.charAt(0)} {currentUser?.last_name?.charAt(0)}</span> 
+               ) : (
+                <PersonOutlineOutlinedIcon />
+            )}
+             </button>
 
           {showMenu ? (
             <div className="profile-menu">

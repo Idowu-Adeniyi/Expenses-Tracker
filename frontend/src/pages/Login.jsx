@@ -7,7 +7,7 @@ import LoginOutlinedIcon from '@mui/icons-material/LoginOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 
-function Login(){
+function Login({setCurrentUser}){
     const navigate = useNavigate(); 
     const [showPassword, setShowPassword] = useState(false);
     const [userInput, setUserInput] = useState({username:"", password:""});
@@ -41,6 +41,7 @@ function Login(){
             // Save the token into the browser's memory
             localStorage.setItem("authToken", token);
             localStorage.setItem("currentUser", JSON.stringify(user));
+            setCurrentUser(user);
 
             // If user succeed
             setErrorMessage("Login Successful!") 

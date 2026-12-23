@@ -1,12 +1,16 @@
 import "dotenv/config";
 import pool from "./db.js";
 import express from "express";
+import path from "path";
 import cors from "cors";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-
+import multer from "multer";
+import multerS3 from "multer-s3";
+import {S3Client} from "@aws-sdk/client-s3";
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "./swagger.json" with { type: "json" };
+
 
 const app = express();
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
@@ -18,9 +22,35 @@ app.use(cors());
 //   methods: ["GET", "POST", "PUT", "DELETE"],
 //   allowedHeaders: ["Content-Type"]
 // }));
-
-
+app.use("/uploads", express.static(path.resolve("uploads"))); // Local static files
 const PORT = process.env.PORT || 3000;
+
+// AWS S3 Bucket storage config
+// const s3 = new S3Client({region: process.env.AWS_REGION});
+
+// const upload = multer({
+//   storage: multerS3({
+//     s3:s3,
+//     bucket:process.env.AWS_S3_BUCKET,
+//     key:(req, file, cb) =>{
+//       cb(null, `avatars/${Date.now()}-${file.originalname}`);
+//     },
+//   }),
+// });
+
+
+//Local Disk Storage Photo Config
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, "uploads/"),
+    filename: (req, file, cb) => {
+      const uniqueName = `${Date.now()}-${file.originalname}`;
+      // Sets re.file.location automatically 
+      file.location = `http://localhost:3000/uploads/${uniqueName}`;
+      cb(null, uniqueName);
+    }
+  })
+})
 
 // Test the database connection on startup
 pool.query("SELECT NOW()", (err, res) => {
@@ -280,7 +310,7 @@ app.patch("/api/users/:userId/budget", async (req, res) => {
 
 
 // GET PROFILE
-app.get("/api/users/:userId/profile",async(req, res) => {
+app.get("/api/users/:userId/profile", async(req, res) => {
   const {userId} = req.params;
 
   if(isNaN(userId)){
@@ -338,6 +368,37 @@ app.patch("/api/users/:userId/profile", async (req, res) => {
     return res.status(500).json({message: "Server Error"});
   }
 })
+
+//Profile Image route 
+app.patch("/api/users/:userId/avatar", upload.single("avatar"), async(req, res) => {
+  const {userId} = req.params;
+
+  if(isNaN(userId)){
+    return res.status(400).json({message: "Invalid ID format must be a number"});
+  }
+
+  if(!req.file){
+    return res.status(400).json({message: "Please select an image file"});
+  }
+
+  try{
+    // multer-s3 automatically puts the permanent S3 URL inside re.file.location
+    const avatarUrl = req.file.location
+    const result = await pool.query("UPDATE users SET avatar_url = $1 WHERE id = $2 RETURNING avatar_url", [avatarUrl, userId]);
+
+    //Check if row is empty
+    if(result.rows.length === 0){
+      return res.status(404).json({message: "User not found"});
+    }
+
+      return res.status(200).json({avatarUrl: result.rows[0].avatar_url}); // gives you Json Object
+
+  }catch(error){
+    console.error(error.message);
+    return res.status(500).json({message: "Server Error"});
+  }
+})
+
 
 
 // DELETE EXPENSE

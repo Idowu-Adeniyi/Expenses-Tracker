@@ -1,13 +1,17 @@
 import React from "react";
 import {useState, useEffect} from "react";
+import {useOutletContext} from "react-router-dom";
 // import {useNavigate, useParams} from "react-router-dom";
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
 import CloseOutlinedIcon from '@mui/icons-material/CloseOutlined';
 import AddAPhotoOutlinedIcon from '@mui/icons-material/AddAPhotoOutlined';
 import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
+import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 
 
  function Profile(){
+    const {currentUser, setCurrentUser} = useOutletContext();
+
     const [isEditing, setIsEditing] = useState(false);
     const [profileData, setProfileData] = useState(null);
     const [message, setMessage] = useState("");
@@ -15,8 +19,8 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
         firstName: "",
         lastName: "",
         email: "",
-        phone: ""
-        // avatarUrl: ""
+        phone: "",
+        avatarUrl: currentUser?.avatar_url || "" // loads my avatar instantly
     });
     
     // const {userId} = useParams();
@@ -45,8 +49,8 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
             lastName: data.last_name || "",
             email: data.email || "",
             phone: data.phone || "",
-            // avatarUrl: avatar_url || "",
-           })
+            avatarUrl: data.avatar_url || "",
+           });
 
         }catch(error){
             console.error(error.message)
@@ -74,6 +78,8 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
         //newly saved data
         setProfileData(data); 
         setIsEditing(false);
+        setCurrentUser(data); // Updates Header initials immediately
+        localStorage.setItem("currentUser", JSON.stringify(data)); // Keeps initials on page request
         setMessage( "Profile updated successfully!");
 
         setTimeout(()=>{
@@ -97,14 +103,47 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
 
     function cancelEditProfile(){
         // Restore form data
-        setFormData({
+        setFormData((prev) => ({
+            ...prev,
             firstName: profileData?.first_name || "",
             lastName: profileData?.last_name || "",
             email: profileData?.email || "",
             phone: profileData?.phone || "",
-        });
+        }));
         setIsEditing(false);
         console.log("You have canceled edit profile");
+    }
+
+    async function handleFileChange(e){
+        const file = e.target.files[0];
+        if(!file) return;
+
+        const uploadData = new FormData();
+        uploadData.append('avatar', file);
+
+      try{
+          const response = await fetch (`http://localhost:3000/api/users/${userId}/avatar`, {
+            method: "PATCH",
+            body: uploadData
+        });
+
+        const data = await response.json();
+        
+        if(!response.ok){
+            throw new Error(data.message || "Failed to upload file")
+        }
+        
+        setFormData((prev) => {
+            return {...prev, avatarUrl: data.avatarUrl}
+        })
+        // Passing this to use on Heeader component
+        const updatedUser = {...currentUser, avatar_url: data.avatarUrl};
+        localStorage.setItem("currentUser", JSON.stringify(updatedUser));
+        setCurrentUser(updatedUser); 
+        
+      }catch(error){
+        console.error(error.message);
+      }
     }
    
     return(
@@ -113,9 +152,9 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
         <p>Manage your personal information and account details.</p>
         <div className="profile-container">
             <div className="profile-header">
-                <h3><span className="profile-header-text">Username:</span> {profileData?.username}</h3>
-                <h3><span className="profile-header-text">Member Since: </span> {profileData?.created_at && new Date(profileData.created_at).toDateString().slice(4)}</h3>
-                <h3><span className="profile-header-text">Account Status:</span> {profileData?.account_status}</h3> 
+                <h3>Username:<span className="profile-header-text"> {profileData?.username}</span></h3>
+                <h3>Member Since: <span className="profile-header-text"> {profileData?.created_at && new Date(profileData.created_at).toDateString().slice(4)}</span></h3>
+                <h3>Account Status:<span className="profile-header-text"> {profileData?.account_status}</span></h3> 
             </div>
          
                 <div className="profile-form">
@@ -185,11 +224,33 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
                 </div>
                 <div className="profile-avatar-circle-wrapper">
                     <div className="profile-avatar-circle">
-                        <h3 className="profile-heading">{profileData?.first_name} {profileData?.last_name}</h3>
+                        {formData.avatarUrl ? (
+                            <img src = {formData.avatarUrl} alt="Profile Image" className ="profile-avatar-img"
+                            onError={()=> {
+                                setFormData((prev)=>{
+                                    return {...prev, avatarUrl: ""}
+                                })  
+                            }}
+                             />
+                        ) : profileData?.first_name? (
+                            <h3 className="profile-heading">
+                                {profileData?.first_name?.charAt(0)} {profileData?.last_name?.charAt(0)}</h3>
+                        ) : (  
+                            <PersonOutlineOutlinedIcon style={{fontSize: "3rem"}}/>     
+                        )}
                     </div>
-                    <div className="upload_photo-btn">
+
+                    <label htmlFor="photo-upload" className="upload_photo-btn">
                             <AddAPhotoOutlinedIcon />
-                    </div>
+                    </label>
+                    <input
+                        id="photo-upload"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        hidden
+                    />
+
                     <div className="profile-username">
                         <h3><span className="profile-header-text profile-fullname">{profileData?.first_name} {profileData?.last_name}</span></h3>
                     </div>
@@ -199,6 +260,4 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
       </>
    )
 }
-
-
 export default Profile;
