@@ -13,6 +13,7 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 
 function DashboardLayout({ notification, contextData }) {
   const [errorMessage, setErrorMessage] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
   const savedToken = localStorage.getItem("authToken");
@@ -72,7 +73,7 @@ fetchBudget()
 
   return (
     <div className="app-wrapper">
-      <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget} currentUser={contextData.currentUser}/>
+      <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget} currentUser={contextData.currentUser} searchQuery={searchQuery}  setSearchQuery={setSearchQuery}/>
       <section className="dashboard-top-panel">
     
         {/* Right or Bottom: Your Navigation Links */}
@@ -126,7 +127,7 @@ fetchBudget()
                 </div>
             </aside>
             <main className="dashboard-content">
-                <Outlet context={contextData} />
+                <Outlet context={{...contextData, searchQuery, setSearchQuery}} />
             </main>
       </div>
 

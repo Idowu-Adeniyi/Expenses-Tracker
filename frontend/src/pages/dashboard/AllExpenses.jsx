@@ -5,13 +5,34 @@ import {getTotalExpenses} from "/src/utils/calculateStats.js";
 import {formatCurrency} from "/src/utils/formatCurrency.js";
 
 function AllExpenses() {
-  const { allExpense } = useOutletContext();
+  const { allExpense, searchQuery, setSearchQuery } = useOutletContext();
 
-  const totalExpenses = getTotalExpenses(allExpense);
+   const filteredExpenses = allExpense.filter((item) => {
+    const query = searchQuery.toLowerCase().trim();
+    if (!query) return true;
+
+    return (
+      item.description?.toLowerCase().includes(query) ||
+      item.category?.toLowerCase().includes(query) ||
+      item.amount?.toString().includes(query) ||
+      item.date?.includes(query)
+    );
+  });
+
+  const totalExpenses = getTotalExpenses(filteredExpenses);
+  // const totalExpenses = getTotalExpenses(allExpense);
 
   return (
     <div className="list-items">
-      <ExpenseTable expenses={allExpense} title="All Expenses" showActions={true} />
+       {/* Search bar on the All Expenses page */}
+      <input
+        type="text"
+        placeholder="Search expenses..."
+        className="search"
+        value={searchQuery}
+        onChange={(e) => setSearchQuery(e.target.value)}
+      />
+      <ExpenseTable expenses={filteredExpenses} title="All Expenses" showActions={true} />
       <div className="total-expense-footer">
         <p>
           Total Expenses:<strong>{formatCurrency(totalExpenses)}</strong>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, useNavigate, Link, useLocation } from "react-router-dom";
 import { formatCurrency } from "/src/utils/formatCurrency.js";
 import { getMonthlySpentSoFar } from "/src/utils/calculateStats.js";
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
@@ -10,7 +10,7 @@ import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined';
 import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined";
 
 
-function Header({currentUser, onLogout, allExpense = [], savedBudget = 0 }) {
+function Header({currentUser, onLogout, allExpense = [], savedBudget = 0, searchQuery, setSearchQuery }) {
   const [showMenu, setShowMenu] = useState(false);
   const [showNotificationMssg, setShowNotificationMssg] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -27,6 +27,29 @@ function Header({currentUser, onLogout, allExpense = [], savedBudget = 0 }) {
   const hasAlert = isOverBudget || isNearBudget;
 
   const navigate = useNavigate();
+  const filteredExpenses = allExpense.filter((item)=>{
+    const query = searchQuery.toLowerCase().trim();
+    //if the search box is empty show everything
+    if(!query) return true;
+    // Chek if any of these fields match what the user typed 
+    const matchesDescription = item.description?.toLowerCase().includes(query);
+    const matchesAmount = item.amount?.toString().includes(query);
+    const matchesCategory = item.category?.toLowerCase().includes(query);
+    const matchesDate = item.date?.includes(query);
+
+    return matchesDescription || matchesCategory || matchesAmount || matchesDate;
+  });
+
+  //Grab only the first 3 matches of the query for header preview
+    const previewResults = filteredExpenses.slice(0, 3);
+    const location = useLocation();
+    const isOnAllExpensesPage = location.pathname === "/dashboard/all-expenses";
+
+   function handleOnchange(e){
+    setSearchQuery(e.target.value);
+    console.log(searchQuery)
+  }
+
 
   function handleProfileMenu() {
     setErrorMessage("");
@@ -49,11 +72,41 @@ function Header({currentUser, onLogout, allExpense = [], savedBudget = 0 }) {
         </div>
       </header>
 
-      <div className="search-container">
-        <SearchOutlinedIcon className="search-icon" />
-        <input placeholder="Search..." className="search" />
-      </div>
+      <div className="search-container" style={{ position: "relative" }}>
+      <SearchOutlinedIcon className="search-icon" />
+      <input
+        placeholder="Search expenses..."
+        className="search"
+        name="searchBox"
+        value={searchQuery}
+        onChange={handleOnchange}
+      />
 
+      {searchQuery.trim() !== "" && !isOnAllExpensesPage && (
+        <div className="search-dropdown">
+          {previewResults.length > 0 ? (
+            <>
+              <ul>
+                {previewResults.map((item) => (
+                  <li key={item.id}>
+                    <span>{item.description} ({item.category})</span>
+                    <strong>${item.amount}</strong>
+                  </li>
+                ))}
+              </ul>
+
+              <Link to="/dashboard/all-expenses">
+                View all results ({filteredExpenses.length})
+              </Link>
+            </>
+          ) : (
+            <p>No results found</p>
+          )}
+        </div>
+      )}
+    </div>
+
+     
       {errorMessage && <p style={{ color: "red" }}>{errorMessage}</p>}
 
       {showNotificationMssg && (
@@ -68,7 +121,7 @@ function Header({currentUser, onLogout, allExpense = [], savedBudget = 0 }) {
             </p>
           ) : (
             <p style={{ color: "#333", margin: 0 }}>
-              You're on track! No budget alerts.
+              You're on track! No budget alert.
             </p>
           )}
         </div>
