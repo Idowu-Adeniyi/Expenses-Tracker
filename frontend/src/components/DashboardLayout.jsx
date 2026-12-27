@@ -1,6 +1,8 @@
 import React from "react";
 import {useEffect, useState} from "react";
 import { Outlet, NavLink, useNavigate } from "react-router-dom";
+import { getMonthlySpentSoFar } from "/src/utils/calculateStats.js";
+import { formatCurrency } from "/src/utils/formatCurrency.js";
 import Header from "./Header";
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
@@ -71,6 +73,15 @@ fetchBudget()
       navigate("/",{ replace: true });
     }
 
+    const budget = Number(contextData.savedBudget) || 0;
+    const spentSoFar = getMonthlySpentSoFar(contextData.allExpense);
+    const remainingBudget = budget - spentSoFar;
+
+    const remainingPercent =
+      budget > 0
+        ? Math.max(0, Math.min(100, Math.round((remainingBudget / budget) * 100)))
+        : 0;
+
   return (
     <div className="app-wrapper">
       <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget} currentUser={contextData.currentUser} searchQuery={searchQuery}  setSearchQuery={setSearchQuery}/>
@@ -88,8 +99,8 @@ fetchBudget()
             |
             <div className="budget-meter">
               <span className="budget-text">Remaining Budget: </span>
-              <progress value={65} max={100} className="budget-progress"> 
-              </progress> <span className="budget-percent">{65}%</span>
+              <progress value={remainingPercent} max={100} className="budget-progress"> 
+              </progress> <span className="budget-percent">{remainingPercent}%</span>
             </div>
           </div>
           <NavLink to="/dashboard/create-expense" onClick={handleNewExpenseClick} className="new-expense-btn">
@@ -105,7 +116,7 @@ fetchBudget()
                 <NavLink to="/dashboard/budget" className="nav-icon" title="Budget">
                   <ManageHistoryOutlinedIcon className="icon"/> Budget
                 </NavLink>
-                <NavLink to="/dashboard/profile"               className="nav-icon" title="Profile">
+                <NavLink to="/dashboard/profile" className="nav-icon" title="Profile">
                   <ManageAccountsOutlinedIcon className="icon"/> Profile
                 </NavLink>
                 <NavLink to="/dashboard/billing" className="nav-icon" title="Payment">
@@ -127,7 +138,7 @@ fetchBudget()
                 </div>
             </aside>
             <main className="dashboard-content">
-                <Outlet context={{...contextData, searchQuery, setSearchQuery}} />
+                <Outlet context={{...contextData, searchQuery, setSearchQuery, spentSoFar, remainingBudget, remainingPercent}} />
             </main>
       </div>
 

@@ -1,6 +1,6 @@
 import React from "react";
 import { useOutletContext, Link } from "react-router-dom";
-import {getTotalExpenses, getTopSpendingCategory, getSpendingSummary} from "/src/utils/calculateStats.js";
+import {getTotalExpenses, getTopSpendingCategory, getSpendingSummary, getMonthlySpentSoFar} from "/src/utils/calculateStats.js";
 import {formatCurrency} from "/src/utils/formatCurrency.js";
 import ExpenseTable from "./ExpenseTable";
 import MonetizationOnOutlinedIcon from '@mui/icons-material/MonetizationOnOutlined';
@@ -10,11 +10,15 @@ import StarRateOutlinedIcon from '@mui/icons-material/StarRateOutlined';
 
 
 function DashboardOverview() {
-  const { allExpense, savedBudget } = useOutletContext();
+  const { allExpense, savedBudget, remainingBudget, remainingPercent } = useOutletContext();
   const totalExpenses = getTotalExpenses(allExpense);
+  const spentSoFar = getMonthlySpentSoFar(allExpense);
   
   const topSpending = getTopSpendingCategory(allExpense);
   const summary = getSpendingSummary(allExpense);
+
+  const percentageUsed = savedBudget > 0 ? Math.round((spentSoFar / savedBudget) * 100) : 0;
+
 
   const user = localStorage.getItem("currentUser");
   const loggedInUser = JSON.parse(user)
@@ -33,8 +37,8 @@ function DashboardOverview() {
 
          <div className="analytic-card card-2">
            <p className="analytic-text"><SafetyCheckOutlinedIcon className="analytic-icon" />Remaining Budget</p>
-           <p className="analytic-value">$50000</p>
-           <p className="top-cat-spend-text">Percentage Used: <span className="top-cat-spend">65%</span></p>
+           <p className="analytic-value">{formatCurrency(remainingBudget)}</p>
+           <p className="top-cat-spend-text">Percentage Used: <span className="top-cat-spend">{percentageUsed}%</span></p>
          </div>
          
           <div className="analytic-card card-4">
