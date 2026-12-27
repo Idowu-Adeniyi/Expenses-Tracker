@@ -7,7 +7,7 @@ import BorderColorOutlinedIcon from "@mui/icons-material/BorderColorOutlined";
 import DeleteOutlinedIcon from "@mui/icons-material/DeleteOutlined";
 
 // function ExpenseTable({ expenses = [], title = "All Expenses", showActions = true }) {
-function ExpenseTable({ expenses = [],titleText = "View, filter, and manage all your recorded transactions.", title = "All Expenses", showActions = true }) {
+function ExpenseTable({ expenses = [],titleText = "View, filter by description, date, amount, category and manage all transactions.", title = "All Expenses", showActions = true }) {
   const { deleteExpense, setInputData } = useOutletContext();
   const navigate = useNavigate();
 
