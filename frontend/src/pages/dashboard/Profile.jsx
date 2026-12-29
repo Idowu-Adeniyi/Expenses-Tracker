@@ -55,8 +55,12 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
            });
 
         }catch(error){
-            console.error(error.message)
-            setMessage(error.message);
+            if(error.message === "Failed to fetch"){
+                setMessage("Cannot connect to the server. Please check your connection or try again later.")
+            }else{
+                console.error(error.message)
+                setMessage(error.message);
+            }  
         }
     }
         fetchProfile()

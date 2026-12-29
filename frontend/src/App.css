@@ -165,7 +165,6 @@ input{
 
 li.list-data:hover {
     background-color:#F0FDF4;
-    /* background-color:rgb(136, 200, 136); */
 }
 
 
@@ -1594,4 +1593,57 @@ p.analytic-value{
 
 .profile-fullname{
     font-size:24px;
+}
+
+
+summary{
+    font-weight:500;
+    color:rgb(12, 81, 12);
+    padding: 10px;
+    padding-left:0;
+}
+
+
+.summary-paragraph{
+    margin-left:26px;
+    overflow-wrap:break-word;
+    word-break:break-word;
+    max-width:90%;
+    color:rgb(86, 86, 86);
+    margin-top:0px;
+    border-left: solid 2px rgb(12, 81, 12);
+    padding-left: 6px;
+}
+
+
+.fill-form-text{
+    margin-bottom:5px;
+}
+
+
+.fill-form-text a{
+    text-decoration:none;
+    color:green;
+    font-size:600;
+    cursor:pointer;
+}
+
+
+
+
+/* .faq-heading{
+    padding-left:10px;
+} */
+
+
+.contact-form input{
+    margin:14px auto;
+}
+
+.form-textarea{
+    margin-top: 14px;
+    height:auto;
+    margin-bottom: 3rem;
+    box-sizing:border-box;
+    padding-top:10px;
 }
