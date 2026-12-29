@@ -31,16 +31,18 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
         const userId = loggedInUser?.id;
 
     useEffect(()=> {
+        if (!userId) return;
         async function fetchProfile(){
         try{
            const response = await fetch(`http://localhost:3000/api/users/${userId}/profile`);
-        
+
            const data = await response.json()
            console.log(data);
 
-           if(!response.ok){
+            if(!response.ok){
             throw new Error(data.message || "Failed to fetch User")
            }
+
            // Holds data from database
            setProfileData(data);
 
@@ -54,10 +56,12 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
 
         }catch(error){
             console.error(error.message)
+            setMessage(error.message);
         }
     }
         fetchProfile()
-    },[])
+        
+    },[userId])
 
     // Handle submit
     async function handleSubmit(e){
@@ -111,7 +115,6 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
             phone: profileData?.phone || "",
         }));
         setIsEditing(false);
-        console.log("You have canceled edit profile");
     }
 
     async function handleFileChange(e){
@@ -143,6 +146,7 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
         
       }catch(error){
         console.error(error.message);
+        setMessage(error.message);
       }
     }
    
@@ -255,7 +259,7 @@ import PersonOutlineOutlinedIcon from "@mui/icons-material/PersonOutlineOutlined
                         <h3><span className="profile-header-text profile-fullname">{profileData?.first_name} {profileData?.last_name}</span></h3>
                     </div>
                 </div>
-            </div>
+        </div>
 
       </>
    )
