@@ -66,9 +66,11 @@ function Header({currentUser, onLogout, allExpense = [], savedBudget = 0, search
     <div className="header-container">
       <header className="header-bar">
         <div className="left-content dashboard-container">
-          <h2 className="logo-dashboard">
-            Expen$e<span className="logo-text logo-text-dashboard">Tracker</span>
-          </h2>
+          <Link to="/dashboard" style={{textDecoration:"none"}}>
+            <h2 className="logo-dashboard">
+                Expen$e<span className="logo-text logo-text-dashboard">Tracker</span>
+            </h2>
+          </Link>
         </div>
       </header>
 

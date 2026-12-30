@@ -125,7 +125,6 @@ function App() {
   };
 
   return (
-
     <BrowserRouter>
       <Routes>
         {/* Public Auth Pages */}

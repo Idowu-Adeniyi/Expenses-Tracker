@@ -1,7 +1,63 @@
 import React from "react";
+import {useState} from "react";
 import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 
 function Help(){
+    const [contactFormData, setContactFormData] = useState({
+        fullName: "",
+        email: "", 
+        message: ""
+    });
+    const [successMessage, setSuccessMessage] = useState("");
+    const [errorMessage, setErrorMessage] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    function handleOnChange(e){
+        const {name, value} = e.target;
+        setContactFormData((prevData)=>{
+            return {...prevData, [name]:value}
+        })
+    }
+
+    async function handleSubmit(e){
+        e.preventDefault();
+        setSuccessMessage("");
+        setErrorMessage("");
+        setIsSubmitting(true);
+
+        try{
+            const response = await fetch("http://localhost:3000/api/users/contact",{
+                method: "POST",
+                headers: {"Content-Type" : "application/json"},
+                body: JSON.stringify(contactFormData),
+            })
+
+            const data = await response.json();
+
+            if(!response.ok){
+                throw new Error(data.message || "Message failed to send!")
+            }
+            // if succeed
+            setSuccessMessage(data.message);
+            setContactFormData({
+                fullName: "",
+                email: "", 
+                message: ""
+            });
+
+            setTimeout(()=>{
+             setSuccessMessage("");
+            }, 3000);
+
+        }catch(error){
+            console.error(error.message);
+            setErrorMessage(error.message)
+        }finally {
+            setIsSubmitting(false);
+        }
+    }
+
+
     return(
         <>
             <h2 className="dashboard-heading-text">Help & Support</h2>
@@ -39,19 +95,51 @@ function Help(){
                     <h2>Still Need Help?</h2>
                     <p className="fill-form-text">Fill out the form below or email us at:{" "}
                         <a
-                            href="mailto:contact@idowuadeniyi.com"
+                            href="mailto:adeniyi.idowu50@gmail.com"
                             className="contact-us">
-                            contact@idowuadeniyi.com
+                            adeniyi.idowu50@gmail.com
                         </a>
                     </p>
-                    <form className="contact-form">
-                        <input type="text" className="form-input" placeholder="Enter name"/>
-                        <input type="email"  className="form-input" placeholder="Enter email"/>
-                        <textarea rows="5"  className="form-input form-textarea" placeholder="Describe your issue or question..."/>
-                        <button type="button" className="btn-save-budget">
+                    <form className="contact-form" onSubmit={handleSubmit}>
+                        <input
+                         type="text"
+                         className="form-input" 
+                         placeholder="Enter full name" 
+                         name="fullName" 
+                         onChange={handleOnChange} 
+                         value={contactFormData.fullName}
+                         required
+                         />
+                        <input 
+                         type="email"  
+                         className="form-input" 
+                         placeholder="Enter email" 
+                         name="email" 
+                         value={contactFormData.email}
+                         onChange={handleOnChange} 
+                         required
+                         />
+                        <textarea 
+                         rows="5"  
+                         className="form-input form-textarea" 
+                         placeholder="Describe your issue or question..." name="message" 
+                         value={contactFormData.message}
+                         onChange={handleOnChange} 
+                         required
+                         />
+
+                        <button type="submit" className="btn-save-budget btn-contact-us" disabled={isSubmitting}>
                             <SendOutlinedIcon/>
-                            Send
+                            {isSubmitting ? "Sending..." : "Send"}
                         </button>
+                        {successMessage &&
+                         <p style={{color:"green"}}>
+                            {successMessage}
+                        </p>}
+                        {errorMessage &&
+                         <p style={{color:"red"}}>
+                            {errorMessage}
+                        </p>}
                     </form>
                 </div>
             </div>

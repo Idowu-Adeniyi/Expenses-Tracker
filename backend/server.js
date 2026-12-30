@@ -8,13 +8,15 @@ import jwt from "jsonwebtoken";
 import multer from "multer";
 import multerS3 from "multer-s3";
 import {S3Client} from "@aws-sdk/client-s3";
+import {Resend} from "resend";
 import swaggerUi from "swagger-ui-express";
 import swaggerDocument from "./swagger.json" with { type: "json" };
 
 
 const app = express();
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
+const resend = new Resend(process.env.API_KEY);
 
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 app.use(express.json());
 app.use(cors());
 // app.use(cors({
@@ -282,6 +284,8 @@ app.get("/api/users/:userId/budget", async (req, res) => {
   }
 })
 
+
+
 // UPDATE A BUDGET
 app.patch("/api/users/:userId/budget", async (req, res) => {
   const {userId} = req.params;
@@ -307,6 +311,7 @@ app.patch("/api/users/:userId/budget", async (req, res) => {
     res.status(500).json({message: "Server Error"});
   }
 })
+
 
 
 // GET PROFILE
@@ -369,6 +374,7 @@ app.patch("/api/users/:userId/profile", async (req, res) => {
   }
 })
 
+
 //Profile Image route 
 app.patch("/api/users/:userId/avatar", upload.single("avatar"), async(req, res) => {
   const {userId} = req.params;
@@ -400,6 +406,35 @@ app.patch("/api/users/:userId/avatar", upload.single("avatar"), async(req, res) 
 })
 
 
+// CONTACT US Resend Mailer
+app.post("/api/users/contact", async (req, res) => {
+  const {fullName, email, message} = req.body;
+
+  if(!fullName?.trim() || !email?.trim() || !message?.trim()){
+    return res.status(400).json({message: "All fields are required!"});
+  }
+
+  try{
+    const resendPayload = await resend.emails.send({
+      from: "ExpenseTracker <onboarding@resend.dev>",
+      to: "adeniyi.idowu50@gmail.com",
+      replyTo: email.trim(),
+      subject: `Support message from ${fullName.trim()}`,
+      text: `From ${fullName.trim()} (${email.trim()})\n\n${message.trim()}`,
+    });
+
+    if(resendPayload.error){
+      console.error("Resend error:", resendPayload.error);
+      return res.status(500).json({message: "Failed to send email"})
+    }
+    // If succeed
+    return res.status(200).json({message: "Message sent successfully!"})
+
+  }catch(error){
+    console.error(error.message);
+    return res.status(500).json({message: "Server Error"})
+  } 
+})
 
 // DELETE EXPENSE
 app.delete("/api/expenses/:id", async (req, res) => {
@@ -408,7 +443,7 @@ app.delete("/api/expenses/:id", async (req, res) => {
     
     // Validate id
     if (isNaN(id)) {
-      return res.status(404).json({ message: "Invalid format ID, must be a number" });
+      return res.status(400).json({ message: "Invalid format ID, must be a number" });
     }
     
     // Query database
@@ -428,6 +463,7 @@ app.delete("/api/expenses/:id", async (req, res) => {
   }
 });
 
+// SERVER LISTENER
 app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
