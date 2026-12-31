@@ -95,9 +95,9 @@ function Help(){
                     <h2>Still Need Help?</h2>
                     <p className="fill-form-text">Fill out the form below or email us at:{" "}
                         <a
-                            href="mailto:adeniyi.idowu50@gmail.com"
+                            href="mailto:contact@idowuadeniyi.com"
                             className="contact-us">
-                            adeniyi.idowu50@gmail.com
+                            contact@idowuadeniyi.com
                         </a>
                     </p>
                     <form className="contact-form" onSubmit={handleSubmit}>

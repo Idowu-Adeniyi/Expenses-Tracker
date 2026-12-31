@@ -19,7 +19,6 @@ function DashboardOverview() {
 
   const percentageUsed = savedBudget > 0 ? Math.round((spentSoFar / savedBudget) * 100) : 0;
 
-
   const user = localStorage.getItem("currentUser");
   const loggedInUser = JSON.parse(user)
   console.log(loggedInUser.username);

@@ -82,6 +82,15 @@ fetchBudget()
         ? Math.max(0, Math.min(100, Math.round((remainingBudget / budget) * 100)))
         : 0;
 
+
+        
+    const percentageUsed = budget > 0 ? Math.round((spentSoFar / budget) * 100) : 0;
+    const isOverBudget = budget > 0 && spentSoFar > budget;
+    const isNearBudget = budget > 0 && !isOverBudget && percentageUsed >= 90;
+    const hasAlert = isOverBudget || isNearBudget;
+
+    
+
   return (
     <div className="app-wrapper">
       <Header onLogout={handleLogout} allExpense={contextData.allExpense} savedBudget={contextData.savedBudget} currentUser={contextData.currentUser} searchQuery={searchQuery}  setSearchQuery={setSearchQuery}/>
@@ -113,11 +122,12 @@ fetchBudget()
                 <NavLink to="/dashboard" end className="nav-icon" title="Dashboard" >
                   <DashboardOutlinedIcon className="icon" /> Dashboard
                 </NavLink>
-                <NavLink to="/dashboard/budget" className="nav-icon" title="Budget">
+                <NavLink to="/dashboard/budget" className="nav-icon budget-link" title="Budget">
                   <ManageHistoryOutlinedIcon className="icon"/> Budget
+                  {hasAlert && <span className="warning-alert">Alert!</span>}
                 </NavLink>
                 <NavLink to="/dashboard/profile" className="nav-icon" title="Profile">
-                  <ManageAccountsOutlinedIcon className="icon"/> Profile
+                  <ManageAccountsOutlinedIcon className="icon"/> Profile Settings
                 </NavLink>
                 <NavLink to="/dashboard/billing" className="nav-icon" title="Payment">
                   <AddCardOutlinedIcon className="icon"/> Billing
@@ -126,7 +136,7 @@ fetchBudget()
                 <div className="aside-footer">
                   <hr/>
                 <NavLink to="/dashboard/settings" className="nav-icon" title="Settings">
-                  <SettingsOutlinedIcon className="icon"/> Settings
+                  <SettingsOutlinedIcon className="icon"/> Account Settings
                 </NavLink>
                 <NavLink to="/dashboard/help" className="nav-icon" title="Help">
                   <HelpOutlinedIcon className="icon"/> Help
