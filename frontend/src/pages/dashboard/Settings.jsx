@@ -54,7 +54,7 @@ function Settings(){
                 <p>Confirm delete account by typing <strong style={{color:"red"}}>"DELETE"</strong> in the field below:
                 </p>
                 <p className="delete-warnnig-note">
-                   <strong>Note:</strong>  Clicking Delete Account will permanently remove your account, budget, and all recorded expenses. This action cannot be undone.
+                   <strong>Note:</strong>  Clicking Delete account will permanently remove your account, budget, and all recorded expenses. This action cannot be undone.
                 </p>
                 <input
                   type="text" 

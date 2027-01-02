@@ -167,6 +167,10 @@ li.list-data:hover {
     background-color:#F0FDF4;
 }
 
+li.list-data:last-child:hover {
+    border-radius:12px;
+}
+
 
 ul{
     padding:0;
@@ -1680,6 +1684,10 @@ fieldset{
     border-radius: 12px;  
 }
 
-/* .delete-warnnig-note{
-    font-size:14px;
-} */
+.delete-warnnig-note{
+    color: #6b7280
+}
+
+.settings-container{
+    gap:20px
+}
