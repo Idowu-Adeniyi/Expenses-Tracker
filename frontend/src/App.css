@@ -1654,3 +1654,32 @@ summary{
    border: solid 2px rgb(12, 81, 12);
    border-radius: 5px;
 }
+
+
+.change-password-field{
+    margin-bottom: 18px;
+}
+
+.change-password-btn{
+    margin-top: 20px;
+    margin-bottom: 24px;
+}
+
+.delete-account-btn{
+    background-color:rgb(248, 86, 86);
+    color:white;
+    border:none;
+}
+
+.delete-account-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+fieldset{
+    border-radius: 12px;  
+}
+
+/* .delete-warnnig-note{
+    font-size:14px;
+} */

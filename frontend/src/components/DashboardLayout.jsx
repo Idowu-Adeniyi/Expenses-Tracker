@@ -127,7 +127,7 @@ fetchBudget()
                   {hasAlert && <span className="warning-alert">Alert!</span>}
                 </NavLink>
                 <NavLink to="/dashboard/profile" className="nav-icon" title="Profile">
-                  <ManageAccountsOutlinedIcon className="icon"/> Profile Settings
+                  <ManageAccountsOutlinedIcon className="icon"/> Profile
                 </NavLink>
                 <NavLink to="/dashboard/billing" className="nav-icon" title="Payment">
                   <AddCardOutlinedIcon className="icon"/> Billing
@@ -136,7 +136,7 @@ fetchBudget()
                 <div className="aside-footer">
                   <hr/>
                 <NavLink to="/dashboard/settings" className="nav-icon" title="Settings">
-                  <SettingsOutlinedIcon className="icon"/> Account Settings
+                  <SettingsOutlinedIcon className="icon"/> Settings
                 </NavLink>
                 <NavLink to="/dashboard/help" className="nav-icon" title="Help">
                   <HelpOutlinedIcon className="icon"/> Help
